@@ -1,9 +1,299 @@
+/* Base y Tipografía */
 body {
-    font-family: Arial, sans-serif;
-    background-color: #f4f4f4;
+    font-family: 'Inter', sans-serif;
+    background-color: #f4f7fa;
     margin: 0;
     padding: 0;
-}
-h1 {
     color: #333;
+}
+
+/* Encabezado (Header) */
+header {
+    background-color: #007bff;
+    color: white;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.logo {
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+header nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 20px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    transition: background-color 0.2s;
+    cursor: pointer;
+}
+
+header nav a.active {
+    background-color: #0056b3;
+}
+
+header nav a:hover {
+    background-color: #0056b3;
+}
+
+/* Contenedor Principal */
+.page-container {
+    padding: 20px;
+    max-width: 1400px;
+    margin: 20px auto;
+}
+
+h1 {
+    color: #007bff;
+    margin-bottom: 30px;
+    font-size: 2rem;
+    border-bottom: 2px solid #e9ecef;
+    padding-bottom: 10px;
+}
+
+/* Botones */
+.btn-primary {
+    background-color: #007bff; /* Azul para acciones de gestión */
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: background-color 0.2s, transform 0.1s;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.btn-secondary {
+    background-color: #ffc107; /* Amarillo para editar */
+    color: #333;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background-color 0.2s;
+    margin-right: 5px;
+}
+
+.btn-danger {
+    background-color: #dc3545; /* Rojo para eliminar */
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background-color 0.2s;
+}
+
+.btn-primary:hover { background-color: #0056b3; transform: translateY(-1px); }
+.btn-secondary:hover { background-color: #e0a800; }
+.btn-danger:hover { background-color: #c82333; }
+
+/* Sección de Datos y Tablas */
+.data-section {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    margin-top: 20px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px; 
+}
+
+.search-bar-group {
+    display: flex;
+    gap: 10px;
+    width: 70%; 
+}
+
+.search-bar-group input[type="text"] {
+    flex-grow: 1;
+    padding: 10px;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    font-size: 1rem;
+}
+
+.table-responsive {
+    overflow-x: auto;
+    margin-bottom: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+table thead {
+    background-color: #e9ecef;
+}
+
+table th, table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #dee2e6;
+}
+
+table th {
+    font-weight: 600;
+    color: #495057;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+}
+
+/* Estilos de Estado */
+.status {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    display: inline-block;
+}
+
+.status.active { background-color: #d4edda; color: #155724; } /* Verde para Activo */
+.status.inactive { background-color: #f8d7da; color: #721c24; } /* Rojo para Inactivo */
+
+/* --- ESTILOS DEL MODAL --- */
+.modal {
+    display: none; 
+    position: fixed; 
+    z-index: 1000; 
+    left: 0;
+    top: 0;
+    width: 100%; 
+    height: 100%;
+    overflow: auto; 
+    background-color: rgba(0, 0, 0, 0.5); 
+    padding-top: 50px;
+}
+
+.modal-content {
+    background-color: #fefefe;
+    margin: 5% auto; 
+    padding: 30px;
+    border-radius: 10px;
+    width: 90%; 
+    max-width: 600px; 
+    position: relative;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.4);
+}
+
+.close-btn {
+    color: #aaa;
+    float: right;
+    font-size: 32px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.close-btn:hover,
+.close-btn:focus {
+    color: #000;
+    text-decoration: none;
+}
+
+.input-group {
+    margin-bottom: 15px;
+    text-align: left;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.input-group input:not([type="submit"]):not([type="button"]),
+.input-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+/* Adaptación Responsiva (Mobile First) */
+@media (max-width: 768px) {
+    header {
+        flex-direction: column;
+        padding: 15px 10px;
+        text-align: center;
+    }
+    header nav {
+        margin-top: 10px;
+    }
+    header nav a {
+        margin: 0 5px;
+        font-size: 0.9rem;
+    }
+    .page-container {
+        padding: 10px;
+    }
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .section-header button {
+        margin-top: 10px;
+        width: 100%;
+    }
+    .search-bar-group {
+        width: 100%;
+        flex-direction: column;
+        gap: 5px;
+    }
+    .search-bar-group input[type="text"] {
+        width: 100%;
+    }
+
+    /* Hacer que las tablas sean más manejables en móvil */
+    .table-responsive table {
+        display: block;
+        width: 100%;
+    }
+    .table-responsive thead {
+        display: none; 
+    }
+    .table-responsive tr {
+        display: block;
+        margin-bottom: 10px;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+    }
+    .table-responsive td {
+        display: block;
+        text-align: right;
+        font-size: 1rem;
+        border: none;
+        position: relative;
+        padding-left: 50%;
+    }
+    .table-responsive td::before {
+        /* Etiqueta la celda con el nombre de la columna */
+        content: attr(data-label);
+        position: absolute;
+        left: 10px;
+        width: 45%;
+        padding-right: 10px;
+        white-space: nowrap;
+        text-align: left;
+        font-weight: bold;
+        color: #495057;
+    }
 }

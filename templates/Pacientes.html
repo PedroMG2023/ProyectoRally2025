@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Pacientes</title>
+    
+    <!-- Enlace al archivo CSS externo -->
+    <link rel="stylesheet" href="/static/css/style.css">
+
+</head>
+<body>
+    <header>
+        <div class="logo">Sistema de Historias Clínicas</div>
+        <nav>
+            <a href="dashboard_clinico.html">Inicio</a>
+            <a href="paciente.html" class="active">Pacientes</a>
+            <a href="#">Citas</a>
+            <a href="#">Personal</a>
+        </nav>
+    </header>
+
+    <div class="page-container">
+        <h1>Gestión de Pacientes</h1>
+
+        <section class="data-section">
+            <div class="section-header">
+                <div class="search-bar-group">
+                    <input type="text" id="patient-search" placeholder="Buscar paciente por nombre, DNI o ID...">
+                    <!-- Botón de búsqueda (opcional si se usa JS para buscar en tiempo real) -->
+                    <button class="btn-primary" style="background-color: #6c757d;">Buscar</button>
+                </div>
+                <!-- Botón para abrir el modal de nuevo paciente -->
+                <button id="open-patient-modal-btn" class="btn-primary">
+                    + Registrar Nuevo Paciente
+                </button>
+            </div>
+            
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre Completo</th>
+                            <th>DNI/Identificación</th>
+                            <th>Teléfono</th>
+                            <th>Última Cita</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patient-list-body">
+                        <!-- Datos de ejemplo de pacientes -->
+                        <tr>
+                            <td data-label="ID">001</td>
+                            <td data-label="Nombre Completo">Laura Fernández</td>
+                            <td data-label="DNI/Identificación">X-12345678</td>
+                            <td data-label="Teléfono">555-0101</td>
+                            <td data-label="Última Cita">2025-09-20</td>
+                            <td data-label="Estado"><span class="status active">Activo</span></td>
+                            <td data-label="Acciones">
+                                <button class="btn-secondary" onclick="openEditPatientModal('001')">Editar</button>
+                                <button class="btn-danger">Eliminar</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td data-label="ID">002</td>
+                            <td data-label="Nombre Completo">Roberto Gómez</td>
+                            <td data-label="DNI/Identificación">Y-87654321</td>
+                            <td data-label="Teléfono">555-0202</td>
+                            <td data-label="Última Cita">2024-03-10</td>
+                            <td data-label="Estado"><span class="status inactive">Inactivo</span></td>
+                            <td data-label="Acciones">
+                                <button class="btn-secondary" onclick="openEditPatientModal('002')">Editar</button>
+                                <button class="btn-danger">Eliminar</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td data-label="ID">003</td>
+                            <td data-label="Nombre Completo">Ana Martínez</td>
+                            <td data-label="DNI/Identificación">Z-11223344</td>
+                            <td data-label="Teléfono">555-0303</td>
+                            <td data-label="Última Cita">2025-10-05</td>
+                            <td data-label="Estado"><span class="status active">Activo</span></td>
+                            <td data-label="Acciones">
+                                <button class="btn-secondary" onclick="openEditPatientModal('003')">Editar</button>
+                                <button class="btn-danger">Eliminar</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- MODAL para Registrar/Editar Paciente -->
+    <div id="patient-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="close-patient-modal">&times;</span>
+            <h2 id="modal-title">Registrar Nuevo Paciente</h2>
+            <form id="new-patient-form" action="/save_patient" method="POST">
+                <input type="hidden" id="patient_id" name="patient_id" value="">
+
+                <div class="input-group">
+                    <label for="nombre_completo">Nombre Completo:</label>
+                    <input type="text" id="nombre_completo" name="nombre_completo" required>
+                </div>
+                <div class="input-group">
+                    <label for="dni">DNI / Identificación:</label>
+                    <input type="text" id="dni" name="dni" required>
+                </div>
+                <div class="input-group">
+                    <label for="fecha_nacimiento">Fecha de Nacimiento:</label>
+                    <input type="date" id="fecha_nacimiento" name="fecha_nacimiento" required>
+                </div>
+                <div class="input-group">
+                    <label for="telefono">Teléfono:</label>
+                    <input type="tel" id="telefono" name="telefono" required>
+                </div>
+                <div class="input-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email">
+                </div>
+                <div class="input-group">
+                    <label for="estado">Estado:</label>
+                    <select id="estado" name="estado" required>
+                        <option value="activo">Activo</option>
+                        <option value="inactivo">Inactivo</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 20px; background-color: #28a745;">
+                    Guardar Paciente
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript para controlar el modal de pacientes -->
+    <script>
+        // Obtener elementos del modal de paciente
+        const patientModal = document.getElementById("patient-modal");
+        const openPatientBtn = document.getElementById("open-patient-modal-btn");
+        const closePatientBtn = document.getElementById("close-patient-modal");
+        const modalTitle = document.getElementById("modal-title");
+        const patientForm = document.getElementById("new-patient-form");
+        const patientIdField = document.getElementById("patient_id");
+
+        // Función para abrir el modal en modo 'Registro'
+        openPatientBtn.onclick = function() {
+            modalTitle.textContent = "Registrar Nuevo Paciente";
+            patientForm.reset(); // Limpia el formulario
+            patientIdField.value = ""; // Asegura que el ID esté vacío para nuevo registro
+            patientModal.style.display = "block";
+        }
+
+        // Función para simular abrir el modal en modo 'Edición' (con datos simulados)
+        function openEditPatientModal(patientId) {
+            modalTitle.textContent = "Editar Paciente ID: " + patientId;
+            patientIdField.value = patientId;
+            
+            // Simulación de carga de datos para edición
+            document.getElementById("nombre_completo").value = "Laura Fernández";
+            document.getElementById("dni").value = "X-12345678";
+            document.getElementById("fecha_nacimiento").value = "1990-05-15";
+            document.getElementById("telefono").value = "555-0101";
+            document.getElementById("email").value = "laura.f@mail.com";
+            document.getElementById("estado").value = "activo";
+
+            patientModal.style.display = "block";
+        }
+
+        // Función para cerrar el modal
+        closePatientBtn.onclick = function() {
+            patientModal.style.display = "none";
+        }
+
+        // Función para cerrar el modal haciendo clic fuera
+        window.onclick = function(event) {
+            if (event.target == patientModal) {
+                patientModal.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>

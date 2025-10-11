@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Personal</title>
+    
+    <!-- Enlace al archivo CSS externo -->
+    <link rel="stylesheet" href="/static/css/Personal.css">
+
+    <!-- Estilos específicos para roles (si no están en styles.css) -->
+    <style>
+        .role-badge {
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+            text-transform: uppercase;
+        }
+        .role-badge.medico { background-color: #e6f7ff; color: #007bff; border: 1px solid #91d5ff; }
+        .role-badge.enfermera { background-color: #f0fff4; color: #28a745; border: 1px solid #b7eb8f; }
+        .role-badge.admin { background-color: #fffbe6; color: #faad14; border: 1px solid #ffe58f; }
+        .role-badge.asistente { background-color: #f9f0ff; color: #9254de; border: 1px solid #d3adf7; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">Sistema de Historias Clínicas</div>
+        <nav>
+            <a href="dashboard_clinico.html">Inicio</a>
+            <a href="paciente.html">Pacientes</a>
+            <a href="citas.html">Citas</a>
+            <a href="personal.html" class="active">Personal</a>
+        </nav>
+    </header>
+
+    <div class="page-container">
+        <h1>Gestión de Personal Clínico</h1>
+
+        <section class="data-section">
+            <div class="section-header">
+                <div class="search-bar-group">
+                    <input type="text" id="staff-search" placeholder="Buscar por nombre, especialidad o rol...">
+                    <button class="btn-primary" style="background-color: #6c757d;">Buscar</button>
+                </div>
+                <!-- Botón para abrir el modal de nuevo personal -->
+                <button id="open-staff-modal-btn" class="btn-primary" style="background-color: #28a745;">
+                    + Añadir Nuevo Personal
+                </button>
+            </div>
+            
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre Completo</th>
+                            <th>Rol</th>
+                            <th>Especialidad / Departamento</th>
+                            <th>Email</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="staff-list-body">
+                        <!-- Datos de ejemplo de personal -->
+                        <tr>
+                            <td data-label="ID">M001</td>
+                            <td data-label="Nombre Completo">Dr. Andrés García</td>
+                            <td data-label="Rol"><span class="role-badge medico">Médico</span></td>
+                            <td data-label="Especialidad / Departamento">Medicina General</td>
+                            <td data-label="Email">a.garcia@clinic.com</td>
+                            <td data-label="Estado"><span class="status active">Activo</span></td>
+                            <td data-label="Acciones">
+                                <button class="btn-secondary" onclick="openEditStaffModal('M001')">Editar</button>
+                                <button class="btn-danger">Suspender</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td data-label="ID">E005</td>
+                            <td data-label="Nombre Completo">Luisa Pérez</td>
+                            <td data-label="Rol"><span class="role-badge enfermera">Enfermera</span></td>
+                            <td data-label="Especialidad / Departamento">Terapia Intensiva</td>
+                            <td data-label="Email">l.perez@clinic.com</td>
+                            <td data-label="Estado"><span class="status active">Activo</span></td>
+                            <td data-label="Acciones">
+                                <button class="btn-secondary" onclick="openEditStaffModal('E005')">Editar</button>
+                                <button class="btn-danger">Suspender</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td data-label="ID">A002</td>
+                            <td data-label="Nombre Completo">Javier Soto</td>
+                            <td data-label="Rol"><span class="role-badge admin">Administrador</span></td>
+                            <td data-label="Especialidad / Departamento">Gerencia</td>
+                            <td data-label="Email">j.soto@clinic.com</td>
+                            <td data-label="Estado"><span class="status inactive">Inactivo</span></td>
+                            <td data-label="Acciones">
+                                <button class="btn-secondary" onclick="openEditStaffModal('A002')">Editar</button>
+                                <button class="btn-danger">Activar</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- MODAL para Registrar/Editar Personal -->
+    <div id="staff-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="close-staff-modal">&times;</span>
+            <h2 id="modal-title">Añadir Nuevo Miembro del Personal</h2>
+            <form id="new-staff-form" action="/save_staff" method="POST">
+                <input type="hidden" id="staff_id" name="staff_id" value="">
+
+                <div class="input-group">
+                    <label for="nombre_personal">Nombre Completo:</label>
+                    <input type="text" id="nombre_personal" name="nombre_personal" required>
+                </div>
+                <div class="input-group">
+                    <label for="rol">Rol:</label>
+                    <select id="rol" name="rol" required>
+                        <option value="">-- Seleccionar Rol --</option>
+                        <option value="medico">Médico</option>
+                        <option value="enfermera">Enfermera</option>
+                        <option value="admin">Administrador</option>
+                        <option value="asistente">Asistente</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="especialidad">Especialidad / Departamento:</label>
+                    <input type="text" id="especialidad" name="especialidad" placeholder="Ej: Pediatría, Contabilidad, etc." required>
+                </div>
+                <div class="input-group">
+                    <label for="email_personal">Email:</label>
+                    <input type="email" id="email_personal" name="email_personal" required>
+                </div>
+                <div class="input-group">
+                    <label for="telefono_personal">Teléfono:</label>
+                    <input type="tel" id="telefono_personal" name="telefono_personal">
+                </div>
+                <div class="input-group">
+                    <label for="estado_personal">Estado:</label>
+                    <select id="estado_personal" name="estado_personal" required>
+                        <option value="activo">Activo</option>
+                        <option value="inactivo">Inactivo</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 20px; background-color: #007bff;">
+                    Guardar Personal
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript para controlar el modal de personal -->
+    <script>
+        // Obtener elementos del modal de personal
+        const staffModal = document.getElementById("staff-modal");
+        const openStaffBtn = document.getElementById("open-staff-modal-btn");
+        const closeStaffBtn = document.getElementById("close-staff-modal");
+        const modalTitle = document.getElementById("modal-title");
+        const staffForm = document.getElementById("new-staff-form");
+        const staffIdField = document.getElementById("staff_id");
+
+        // Función para abrir el modal en modo 'Registro'
+        openStaffBtn.onclick = function() {
+            modalTitle.textContent = "Añadir Nuevo Miembro del Personal";
+            staffForm.reset(); 
+            staffIdField.value = ""; 
+            staffModal.style.display = "block";
+        }
+
+        // Función para simular abrir el modal en modo 'Edición'
+        function openEditStaffModal(staffId) {
+            modalTitle.textContent = "Editar Personal ID: " + staffId;
+            staffIdField.value = staffId;
+            
+            // Simulación de carga de datos para edición (Ejemplo para M001)
+            document.getElementById("nombre_personal").value = "Dr. Andrés García";
+            document.getElementById("rol").value = "medico";
+            document.getElementById("especialidad").value = "Medicina General";
+            document.getElementById("email_personal").value = "a.garcia@clinic.com";
+            document.getElementById("telefono_personal").value = "555-123456";
+            document.getElementById("estado_personal").value = "activo";
+
+            staffModal.style.display = "block";
+        }
+
+        // Función para cerrar el modal
+        closeStaffBtn.onclick = function() {
+            staffModal.style.display = "none";
+        }
+
+        // Función para cerrar el modal haciendo clic fuera
+        window.onclick = function(event) {
+            if (event.target == staffModal) {
+                staffModal.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>

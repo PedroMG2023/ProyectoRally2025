@@ -1,11 +1,275 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Luma</title>
+    <title>Dashboard Clínico de Gestión</title>
+    <!-- Vincula el archivo CSS. url_for es una función necesaria de Flask. -->
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    
+    <!-- CSS Específico para el Modal (para que sea autocontenido) -->
+    <style>
+        /* Estilos para el encabezado de sección que contiene el botón */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px; 
+        }
+
+        /* El Modal (fondo oscuro) */
+        .modal {
+            display: none; /* Oculto por defecto */
+            position: fixed; 
+            z-index: 1000; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%;
+            overflow: auto; 
+            background-color: rgba(0, 0, 0, 0.5); /* Fondo negro semi-transparente */
+            padding-top: 50px;
+        }
+
+        /* Contenido del Modal (la caja del formulario) */
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto; /* Centrado verticalmente */
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%; 
+            max-width: 600px; /* Ancho máximo en escritorio */
+            position: relative;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Botón de cerrar */
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close-btn:hover,
+        .close-btn:focus {
+            color: #000;
+            text-decoration: none;
+        }
+
+        /* Reutilizando clases de formulario */
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .input-group select,
+        .input-group textarea,
+        .input-group input[type="datetime-local"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+    </style>
 </head>
 <body>
-    
+    <header>
+        <div class="logo">Sistema de Historias Clínicas</div>
+        <nav>
+            <a href="#">Inicio</a>
+            <a href="#">Pacientes</a>
+            <a href="#">Citas</a>
+            <a href="#">Personal</a>
+        </nav>
+    </header>
+
+    <div class="dashboard-container">
+        <h1>Panel de Control Principal</h1>
+
+        <!-- Bloque de Tarjetas de Métricas (KPIs) -->
+        <div class="card-grid">
+            <div class="card primary">
+                <h2>Total Pacientes Registrados</h2>
+                <p class="data-number">1,250</p>
+                <p class="data-label">Activos en el sistema</p>
+            </div>
+            <div class="card success">
+                <h2>Citas Programadas Hoy</h2>
+                <p class="data-number">45</p>
+                <p class="data-label">Pendientes y confirmadas</p>
+            </div>
+            <div class="card warning">
+                <h2>Personal Médico Activo</h2>
+                <p class="data-number">18</p>
+                <p class="data-label">Doctores y especialistas</p>
+            </div>
+        </div>
+
+        <!-- Sección de Datos: Citas Próximas -->
+        <section class="data-section">
+            <!-- Nuevo contenedor para el encabezado y el botón -->
+            <div class="section-header">
+                <h3>📅 Citas Próximas (Últimos 7 días)</h3>
+                <!-- Botón para abrir el modal -->
+                <button id="open-modal-btn" class="btn-primary" style="margin: 0;">
+                    + Agendar Nueva Cita
+                </button>
+            </div>
+            
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID Cita</th>
+                            <th>Paciente</th>
+                            <th>Médico</th>
+                            <th>Fecha y Hora</th>
+                            <th>Motivo</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Datos de ejemplo. Aquí irían los datos reales de Flask -->
+                        <tr>
+                            <td>101</td>
+                            <td>Juan Pérez</td>
+                            <td>Dr. García (Medicina General)</td>
+                            <td>2025-10-15 10:00</td>
+                            <td>Revisión General</td>
+                            <td><span class="status confirmed">Confirmada</span></td>
+                        </tr>
+                        <tr>
+                            <td>102</td>
+                            <td>María López</td>
+                            <td>Dra. Torres (Ginecología)</td>
+                            <td>2025-10-15 11:30</td>
+                            <td>Control Ginecológico</td>
+                            <td><span class="status pending">Pendiente</span></td>
+                        </tr>
+                        <tr>
+                            <td>103</td>
+                            <td>Carlos Ruiz</td>
+                            <td>Dr. García (Medicina General)</td>
+                            <td>2025-10-15 14:00</td>
+                            <td>Consulta por Dolor</td>
+                            <td><span class="status completed">Completada</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <button class="btn-primary">Ver Calendario Completo</button>
+        </section>
+
+        <!-- Sección de Datos: Pacientes Recientes -->
+        <section class="data-section">
+            <h3>👤 Historial de Pacientes Recientes</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre Completo</th>
+                            <th>Género</th>
+                            <th>Teléfono</th>
+                            <th>Ciudad</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Datos de ejemplo. Aquí irían los datos reales de Flask -->
+                        <tr>
+                            <td>005</td>
+                            <td>Daniela Soto</td>
+                            <td>Femenino</td>
+                            <td>555-1234</td>
+                            <td>Ciudad A</td>
+                        </tr>
+                        <tr>
+                            <td>004</td>
+                            <td>Roberto Mesa</td>
+                            <td>Masculino</td>
+                            <td>555-5678</td>
+                            <td>Ciudad B</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- MODAL para Agregar Nueva Cita -->
+    <div id="cita-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Agendar Nueva Cita</h2>
+            <!-- El formulario debe apuntar a una ruta de Flask, por ejemplo: /add_cita -->
+            <form id="new-cita-form" action="/add_cita" method="POST">
+                <div class="input-group">
+                    <label for="paciente_id">Paciente:</label>
+                    <!-- En Flask, llenarías esto dinámicamente -->
+                    <select id="paciente_id" name="paciente_id" required>
+                        <option value="">-- Seleccionar Paciente --</option>
+                        <option value="1">Juan Pérez (ID: 1)</option>
+                        <option value="2">María López (ID: 2)</option>
+                        <!-- Más opciones de pacientes -->
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="medico_id">Médico:</label>
+                    <!-- En Flask, llenarías esto dinámicamente -->
+                    <select id="medico_id" name="medico_id" required>
+                        <option value="">-- Seleccionar Médico --</option>
+                        <option value="1">Dr. García (General)</option>
+                        <option value="2">Dra. Torres (Ginecología)</option>
+                        <!-- Más opciones de médicos -->
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="fecha_hora">Fecha y Hora:</label>
+                    <input type="datetime-local" id="fecha_hora" name="fecha_hora" required>
+                </div>
+                <div class="input-group">
+                    <label for="motivo">Motivo de la Cita:</label>
+                    <textarea id="motivo" name="motivo" rows="3" required></textarea>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 20px;">
+                    Guardar Cita
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript para controlar el modal -->
+    <script>
+        const modal = document.getElementById("cita-modal");
+        const openBtn = document.getElementById("open-modal-btn");
+        const closeBtn = modal.querySelector(".close-btn");
+
+        // Función para abrir el modal
+        openBtn.onclick = function() {
+            modal.style.display = "block";
+        }
+
+        // Función para cerrar el modal con la 'X'
+        closeBtn.onclick = function() {
+            modal.style.display = "none";
+        }
+
+        // Función para cerrar el modal haciendo clic fuera de la caja
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+    </script>
 </body>
 </html>

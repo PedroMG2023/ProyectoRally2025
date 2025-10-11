@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Citas</title>
+    
+    <!-- Enlace al archivo CSS externo (asumimos que contiene los estilos base) -->
+    <link rel="stylesheet" href="/static/css/Citas.Css">
+
+    <!-- Estilos específicos para estados de citas (si no están en styles.css, los añadimos aquí temporalmente) -->
+    <style>
+        .status.confirmed {
+            background-color: #d4edda;
+            color: #155724; /* Verde para Confirmada */
+        }
+
+        .status.pending {
+            background-color: #fff3cd;
+            color: #856404; /* Amarillo para Pendiente */
+        }
+
+        .status.canceled {
+            background-color: #f8d7da;
+            color: #721c24; /* Rojo para Cancelada */
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">Sistema de Historias Clínicas</div>
+        <nav>
+            <a href="dashboard_clinico.html">Inicio</a>
+            <a href="paciente.html">Pacientes</a>
+            <a href="citas.html" class="active">Citas</a>
+            <a href="#">Personal</a>
+        </nav>
+    </header>
+
+    <div class="page-container">
+        <h1>Gestión de Citas</h1>
+
+        <section class="data-section">
+            <div class="section-header">
+                <div class="search-bar-group">
+                    <input type="text" id="appointment-search" placeholder="Buscar por paciente, médico, o fecha...">
+                    <button class="btn-primary" style="background-color: #6c757d;">Buscar</button>
+                </div>
+                <!-- Botón para abrir el modal de nueva cita -->
+                <button id="open-appointment-modal-btn" class="btn-primary" style="background-color: #28a745;">
+                    + Agendar Nueva Cita
+                </button>
+            </div>
+            
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Paciente</th>
+                            <th>Médico</th>
+                            <th>Fecha y Hora</th>
+                            <th>Motivo</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appointment-list-body">
+                        <!-- Datos de ejemplo de citas -->
+                        <tr>
+                            <td data-label="ID">101</td>
+                            <td data-label="Paciente">Laura Fernández</td>
+                            <td data-label="Médico">Dr. Andrés García (MG)</td>
+                            <td data-label="Fecha y Hora">2025-10-15 10:00</td>
+                            <td data-label="Motivo">Revisión anual</td>
+                            <td data-label="Estado"><span class="status confirmed">Confirmada</span></td>
+                            <td data-label="Acciones">
+                                <button class="btn-secondary" onclick="openEditAppointmentModal('101')">Editar</button>
+                                <button class="btn-danger">Cancelar</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td data-label="ID">102</td>
+                            <td data-label="Paciente">Roberto Gómez</td>
+                            <td data-label="Médico">Dra. Elisa Torres (Gine.)</td>
+                            <td data-label="Fecha y Hora">2025-10-15 14:30</td>
+                            <td data-label="Motivo">Consulta por síntomas</td>
+                            <td data-label="Estado"><span class="status pending">Pendiente</span></td>
+                            <td data-label="Acciones">
+                                <button class="btn-secondary" onclick="openEditAppointmentModal('102')">Editar</button>
+                                <button class="btn-danger">Cancelar</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td data-label="ID">103</td>
+                            <td data-label="Paciente">Ana Martínez</td>
+                            <td data-label="Médico">Dr. Andrés García (MG)</td>
+                            <td data-label="Fecha y Hora">2025-10-14 11:00</td>
+                            <td data-label="Motivo">Chequeo post-operatorio</td>
+                            <td data-label="Estado"><span class="status canceled">Cancelada</span></td>
+                            <td data-label="Acciones">
+                                <button class="btn-secondary" onclick="openEditAppointmentModal('103')">Editar</button>
+                                <button class="btn-danger">Eliminar</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- MODAL para Agendar/Editar Cita -->
+    <div id="appointment-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="close-appointment-modal">&times;</span>
+            <h2 id="modal-title">Agendar Nueva Cita</h2>
+            <form id="new-appointment-form" action="/save_appointment" method="POST">
+                <input type="hidden" id="appointment_id" name="appointment_id" value="">
+
+                <div class="input-group">
+                    <label for="paciente_cita">Paciente:</label>
+                    <select id="paciente_cita" name="paciente_cita" required>
+                        <option value="">-- Seleccionar Paciente --</option>
+                        <option value="001">Laura Fernández (ID: 001)</option>
+                        <option value="002">Roberto Gómez (ID: 002)</option>
+                        <option value="003">Ana Martínez (ID: 003)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="medico_cita">Médico:</label>
+                    <select id="medico_cita" name="medico_cita" required>
+                        <option value="">-- Seleccionar Médico --</option>
+                        <option value="MG">Dr. Andrés García (Medicina General)</option>
+                        <option value="GI">Dra. Elisa Torres (Ginecología)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="fecha_hora">Fecha y Hora:</label>
+                    <!-- Usamos datetime-local para capturar fecha y hora -->
+                    <input type="datetime-local" id="fecha_hora" name="fecha_hora" required>
+                </div>
+                <div class="input-group">
+                    <label for="motivo_cita">Motivo de la Cita:</label>
+                    <textarea id="motivo_cita" name="motivo_cita" rows="3" required></textarea>
+                </div>
+                <div class="input-group">
+                    <label for="estado_cita">Estado:</label>
+                    <select id="estado_cita" name="estado_cita" required>
+                        <option value="pending">Pendiente</option>
+                        <option value="confirmed">Confirmada</option>
+                        <option value="canceled">Cancelada</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 20px;">
+                    Guardar Cita
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript para controlar el modal de citas -->
+    <script>
+        // Obtener elementos del modal de cita
+        const appointmentModal = document.getElementById("appointment-modal");
+        const openAppointmentBtn = document.getElementById("open-appointment-modal-btn");
+        const closeAppointmentBtn = document.getElementById("close-appointment-modal");
+        const modalTitle = document.getElementById("modal-title");
+        const appointmentForm = document.getElementById("new-appointment-form");
+        const appointmentIdField = document.getElementById("appointment_id");
+
+        // Función para abrir el modal en modo 'Registro'
+        openAppointmentBtn.onclick = function() {
+            modalTitle.textContent = "Agendar Nueva Cita";
+            appointmentForm.reset(); // Limpia el formulario
+            appointmentIdField.value = ""; // Asegura que el ID esté vacío
+            appointmentModal.style.display = "block";
+        }
+
+        // Función para simular abrir el modal en modo 'Edición' (con datos simulados)
+        function openEditAppointmentModal(appointmentId) {
+            modalTitle.textContent = "Editar Cita ID: " + appointmentId;
+            appointmentIdField.value = appointmentId;
+            
+            // Simulación de carga de datos para edición (Ejemplo para ID 101)
+            document.getElementById("paciente_cita").value = "001";
+            document.getElementById("medico_cita").value = "MG";
+            // Nota: Para datetime-local, el valor debe ser en formato 'YYYY-MM-DDTHH:mm'
+            document.getElementById("fecha_hora").value = "2025-10-15T10:00";
+            document.getElementById("motivo_cita").value = "Revisión anual";
+            document.getElementById("estado_cita").value = "confirmed";
+
+            appointmentModal.style.display = "block";
+        }
+
+        // Función para cerrar el modal
+        closeAppointmentBtn.onclick = function() {
+            appointmentModal.style.display = "none";
+        }
+
+        // Función para cerrar el modal haciendo clic fuera
+        window.onclick = function(event) {
+            if (event.target == appointmentModal) {
+                appointmentModal.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>
