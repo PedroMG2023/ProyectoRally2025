@@ -51,17 +51,12 @@ Gestaciones INT NOT NULL,
 Partos INT NOT NULL,
 Cesareas INT NOT NULL,
 Abortos INT NOT NULL,
-FechaUltimoPN DATE NOT NULL,
-ResultadoUltimoPN VARCHAR(100) NOT NULL,
-FechaUltimaMamografia DATE NOT NULL, 
-ResultadoUltimaMamografia VARCHAR(100) NOT NULL,
 HistorialITS TEXT NOT NULL
 );
 
 CREATE TABLE RegistrosConsulta (
     ID_Registro INT PRIMARY KEY,
     ID_Cita INT,
-    Anamnesis TEXT,
     ExamenFisico TEXT,
     Diagnostico TEXT,
     PlanTratamiento TEXT,
